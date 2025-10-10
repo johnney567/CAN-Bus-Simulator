@@ -1,6 +1,12 @@
 # can_simulator.py
 # CAN Bus Diagnostics Simulator with Arbitration and Fault Detection
 
+import matplotlib.pyplot as plt
+import os
+
+# Ensure figures directory exists
+os.makedirs("figures", exist_ok=True)
+
 def binary_repr_11bit(num):
     """Convert ID to 11-bit binary string"""
     return format(num, '011b')
@@ -49,3 +55,23 @@ print(f"Baseline fault detection time: {baseline_time:.2f}s")
 print(f"Optimized detection with early error frame: {optimized_time:.2f}s")
 print(f"Improvement: {(baseline_time - optimized_time)/baseline_time*100:.0f}% faster")
 print("Fault detected and reported within 0.7s — system safe")
+
+# --- Generate and Save Graph ---
+methods = ['Baseline Detection', 'Optimized Detection']
+times = [baseline_time, optimized_time]
+
+plt.figure(figsize=(8, 5))
+bars = plt.bar(methods, times, color=['#e74c3c', '#2ecc71'])
+plt.ylabel('Detection Time (seconds)')
+plt.title('CAN Bus Fault Detection Time Comparison')
+plt.ylim(0, 1.2)
+
+# Add value labels on bars
+for bar, time in zip(bars, times):
+    plt.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.02, f'{time:.2f}s', 
+             ha='center', va='bottom', fontweight='bold')
+
+plt.grid(axis='y', linestyle='--', alpha=0.7)
+plt.tight_layout()
+plt.savefig("figures/can_fault_detection.png", dpi=300, bbox_inches='tight')
+print("\nGraph saved to figures/can_fault_detection.png")
